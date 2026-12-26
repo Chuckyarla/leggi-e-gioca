@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <title>Leggi & Gioca</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">📚</div><div><b>Leggi & Gioca</b><small>Ogni pagina è una conquista</small></div></div>
+  <button id="parentBtn" class="icon-btn" aria-label="Area genitore">⚙️</button>
+</header>
+
+<main>
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div><span class="eyebrow">LA TUA AVVENTURA DI OGGI</span><h1>Un capitolo alla volta.<br><em>Un premio alla volta.</em></h1>
+      <p>Leggi, completa le sfide e guadagna tempo per giocare.</p></div>
+      <div class="hero-art">🧙‍♂️<span>⭐</span></div>
+    </div>
+    <div class="stats">
+      <article><span>📖</span><strong id="todayPages">0</strong><small>pagine oggi</small></article>
+      <article><span>🏅</span><strong id="todayMinutes">0</strong><small>minuti guadagnati</small></article>
+      <article><span>🔥</span><strong id="streak">0</strong><small>giorni di lettura</small></article>
+    </div>
+    <section class="panel challenge">
+      <div class="row spread"><div><span class="eyebrow">SFIDA GIORNALIERA</span><h2 id="goalTitle">Obiettivo: 20 pagine</h2></div><div class="badge">🎯</div></div>
+      <div class="progress"><div id="progressBar"></div></div>
+      <div class="row spread muted"><span id="progressText">0 di 20 pagine</span><b id="rewardText">Premio: 20 minuti</b></div>
+    </section>
+    <div class="section-title"><div><span class="eyebrow">IL TUO MONDO</span><h2>Da dove vuoi iniziare?</h2></div></div>
+    <div class="action-grid">
+      <button class="action-card primary" id="libraryShortcut"><span>📚</span><b>La mia biblioteca</b><small>Apri i tuoi libri</small></button>
+      <button class="action-card" id="addShortcut"><span>➕</span><b>Aggiungi un libro</b><small>PDF o EPUB</small></button>
+    </div>
+    <section class="panel reward-panel"><div class="row spread"><div><span class="eyebrow">SCRIGNO DEI PREMI</span><h2>Il tuo tempo premio</h2></div><span class="big-emoji">🎮</span></div><p>Hai conquistato <b id="earnedTotal">0 minuti</b> oggi. Mostra il risultato a un adulto per ricevere il premio.</p><div class="note">Il premio viene registrato nell'app: lo sblocco dei giochi è gestito manualmente dal genitore.</div></section>
+  </section>
+
+  <section id="library" class="screen">
+    <div class="page-heading"><span class="eyebrow">ESPLORA</span><h1>La mia biblioteca</h1><p>I tuoi libri, le tue prossime avventure.</p></div>
+    <label class="upload-btn">＋ Aggiungi PDF o EPUB<input id="fileInput" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" multiple></label>
+    <div id="bookList" class="book-list"><div class="empty">📚<b>La biblioteca è vuota</b><span>Aggiungi un libro PDF o EPUB per iniziare.</span></div></div>
+  </section>
+
+  <section id="reader" class="screen reader-screen">
+    <div class="reader-head"><button id="backLibrary" class="back-btn">← Biblioteca</button><span id="readerType" class="file-pill">PDF</span></div>
+    <h2 id="readerTitle">Titolo del libro</h2>
+    <div id="readerArea" class="reader-area"></div>
+    <div class="reader-controls">
+      <button id="prevPage">← Indietro</button><span id="pageLabel">Pagina 0</span><button id="nextPage">Avanti →</button>
+    </div>
+    <p class="reader-tip">Le pagine vengono conteggiate quando resti sulla pagina per almeno 15 secondi. Le pagine già lette oggi non vengono conteggiate due volte.</p>
+  </section>
+
+  <section id="parent" class="screen">
+    <div class="page-heading"><span class="eyebrow">SOLO PER ADULTI</span><h1>Area genitore</h1><p>Gestisci obiettivi, premi e biblioteca.</p></div>
+    <div id="pinGate" class="panel pin-panel"><h2>🔐 Inserisci il PIN</h2><p>PIN iniziale: <b>1234</b>. Cambialo appena entri.</p><div class="pin-row"><input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button id="pinSubmit" class="solid-btn">Entra</button></div><small id="pinError" class="error"></small></div>
+    <div id="parentSettings" hidden>
+      <div class="panel settings-card"><h2>🎯 Obiettivo giornaliero</h2><label>Numero di pagine <input id="goalInput" type="number" min="1" max="200"></label><label>Minuti premio al raggiungimento <input id="rewardInput" type="number" min="1" max="180"></label><button id="saveGoal" class="solid-btn">Salva obiettivo</button></div>
+      <div class="panel settings-card"><h2>🔑 Sicurezza</h2><label>Nuovo PIN genitore <input id="newPin" type="password" inputmode="numeric" minlength="4" maxlength="8" placeholder="Almeno 4 cifre"></label><button id="savePin" class="outline-btn">Cambia PIN</button></div>
+      <div class="panel settings-card"><h2>📊 Riepilogo</h2><p id="parentSummary"></p><button id="resetToday" class="danger-btn">Azzera conteggio di oggi</button></div>
+      <div class="warning">Nota: questa area protegge le impostazioni dell'app, ma non è un blocco di sicurezza Android. Un bambino può uscire dall'app e aprire altre applicazioni se il tablet non è protetto con Samsung Kids o Family Link.</div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item selected" data-screen="home"><span>🏠</span>Home</button>
+  <button class="nav-item" data-screen="library"><span>📚</span>Biblioteca</button>
+  <button class="nav-item" data-screen="parent"><span>👨‍👩‍👦</span>Genitore</button>
+</nav>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
